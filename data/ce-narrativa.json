@@ -1,0 +1,29 @@
+{
+  "resumoExecutivo": "O município de Fortaleza apresenta dados relevantes sobre saúde materno-infantil. Em 2025, foram registrados 28.592 nascidos vivos, com um aumento de 1,7% em relação ao ano anterior. A mortalidade materna é de 31,5 por 100 mil nascidos vivos, significativamente abaixo da média nacional de 55,2. A mortalidade infantil é de 11,23 por mil nascidos vivos, também inferior à taxa nacional de 12,4, e a cobertura vacinal alcança 11 vacinas com cobertura superior a 80%.",
+  "notas": {
+    "nascidos": "Em 2025, o município registrou 28.592 nascidos vivos, com um aumento de 1,7% em relação a 2024.",
+    "mortMaterna": "A taxa de mortalidade materna em Fortaleza é de 31,5 por 100 mil nascidos vivos, bem abaixo da média do Brasil, que é de 55,2.",
+    "mortInfantil": "A mortalidade infantil no município é de 11,23 por mil nascidos vivos, com 70,7% das mortes infantis sendo consideradas evitáveis.",
+    "vacinal": "A cobertura vacinal em Fortaleza é expressiva, com 11 vacinas apresentando índices superiores a 80%, incentivando a continuidade das ações de imunização."
+  },
+  "insights": [
+    {
+      "titulo": "Tendência de Nascidos Vivos",
+      "texto": "Os nascidos vivos em Fortaleza mostraram uma leve recuperação em 2025, após uma queda em 2024. É importante monitorar essa tendência nos próximos anos."
+    },
+    {
+      "titulo": "Mortalidade Materna",
+      "texto": "Embora a mortalidade materna tenha apresentado uma leve tendência crescente, a taxa permanece abaixo da média nacional. O município deve continuar a vigilância e a promoção de cuidados durante a gestação."
+    },
+    {
+      "titulo": "Mortalidade Infantil e Causas Evitáveis",
+      "texto": "A mortalidade infantil, embora em níveis inferiores à média nacional, ainda apresenta uma proporção significativa de óbitos evitáveis. A promoção de cuidados neonatais e acompanhamento é essencial."
+    }
+  ],
+  "cartaBullets": [
+    "O município tem avançado na redução da mortalidade infantil e materna, com taxas abaixo da média nacional.",
+    "É fundamental manter a vigilância sobre a mortalidade materna e infantil para garantir a saúde das mães e crianças.",
+    "A cobertura vacinal deve ser constantemente incentivada, visando aumentar os índices de imunização.",
+    "Fortaleza reafirma seu compromisso com a saúde e bem-estar da primeira infância, promovendo ações que garantam um futuro saudável."
+  ]
+}

@@ -1,22 +1,15 @@
 import { NextResponse } from 'next/server'
-import { createHash } from 'crypto'
-import OpenAI from 'openai'
+import { readFileSync } from 'fs'
+import path from 'path'
 import { buildCePresentation } from '@/lib/presentationTemplate'
 import { buildCeSlidesHtml } from '@/lib/presentationHtml'
 import { buildCeReportHtml, type CeReportData, type ReportNarrative, type ReportVacinaGrupo } from '@/lib/reportTemplate'
 import { BR_MAT, BR_INF } from '@/lib/referenciasNacionais'
-import { logOpenAIUsage } from '@/lib/openaiUsageLog'
 
 // Agrega os endpoints CE + IA — precisa de runtime Node e tempo.
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
-
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-// gpt-4o-mini: texto curto e estruturado (JSON com poucas frases por campo),
-// não exige raciocínio pesado — custa ~15-30x menos que gpt-4o pro mesmo
-// resultado. OPENAI_MODEL no .env continua tendo prioridade se setado.
-const MODEL = process.env.OPENAI_MODEL ?? 'gpt-4o-mini'
 
 /* Referências nacionais (DATASUS/SIM) — cards comparativos Brasil (ver src/lib/referenciasNacionais.ts) */
 
@@ -54,6 +47,9 @@ function agruparVacinas(vacMap: Record<string, number>): ReportVacinaGrupo[] {
   return grupos.filter(g => g.items.length > 0)
 }
 
+/** Texto fixo (resumo, notas, insights, carta), gerado uma vez e salvo em data/ce-narrativa.json — sem chamar IA a cada relatório. */
+const narrativa = (): ReportNarrative => JSON.parse(readFileSync(path.join(process.cwd(), 'data', 'ce-narrativa.json'), 'utf-8'))
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
@@ -63,15 +59,13 @@ export async function GET(req: Request) {
     const escopo: 'estadual' | 'municipal' = cidade ? 'municipal' : 'estadual'
     const local = cidade ?? 'Ceará'
 
-    const auth = req.headers.get('authorization')
     const j = async (path: string): Promise<AnyObj> => {
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
           // Todas as rotas CE aqui já leem de cache JSON pré-agregado
           // (build-*-cache.js, atualizado no máximo 1x/dia) — reaproveita a
           // resposta por até 1h em vez de bater de novo a cada relatório.
-          /* repassa o login de quem pediu o relatório: as rotas /api/ce-* exigem Authorization em produção; sem isso respondem 401 e o relatório sai com tudo zerado */
-          const r = await fetch(`${origin}${path}`, { headers: auth ? { authorization: auth } : {}, next: { revalidate: 3600 } })
+          const r = await fetch(`${origin}${path}`, { next: { revalidate: 3600 } })
           if (r.ok) return await r.json()
           console.error(`[ce-gerar-relatorio] ${path} → HTTP ${r.status} (tentativa ${attempt})`)
         } catch (e) {
@@ -152,9 +146,7 @@ export async function GET(req: Request) {
       vacinaGrupos,
     }
 
-    /* a chave inclui um hash dos dados: se um número (ou a referência nacional) mudar, o texto da IA é regerado em vez de reaproveitar o do dia com valores velhos */
-    const hashDados = createHash('md5').update(JSON.stringify(data)).digest('hex').slice(0, 10)
-    const narrative = await gerarNarrativa(data)
+    const narrative = narrativa()
     if (searchParams.get('formato') === 'pptx') {
       const buf = (await buildCePresentation(data, narrative).write({ outputType: 'nodebuffer' })) as Buffer
       return new Response(buf as unknown as BodyInit, {
@@ -171,106 +163,5 @@ export async function GET(req: Request) {
   } catch (err) {
     console.error('[/api/ce-gerar-relatorio]', err)
     return NextResponse.json({ error: err instanceof Error ? err.message : 'Erro ao gerar relatório' }, { status: 500 })
-  }
-}
-
-async function gerarNarrativa(d: CeReportData): Promise<ReportNarrative> {
-  const estadual = d.escopo === 'estadual'
-  const ENT = estadual ? 'estado do Ceará' : 'município'
-  const ENT_ART = estadual ? 'do estado' : 'do município'
-
-  const resumo = {
-    escopo: d.escopo,
-    local: d.local,
-    nascidos_vivos: { ano: d.nascAnoRecente, total: d.nascTotalRecente, variacao_pct: d.nascVariacao, por_ano: d.nascPorAno },
-    mortalidade_materna: { taxa_local: d.matMun, taxa_brasil: d.matBrasil, obitos: d.matObitos, tendencia: d.matTendLabel, por_ano: d.matPorAno },
-    mortalidade_infantil: { taxa_local: d.infMun, taxa_brasil: d.infBrasil, por_grupo: d.infTable, por_ano: d.infPorAno },
-    cobertura_vacinal: { ano: d.vacAno, vacinas_com_cobertura_80_ou_mais: d.vacAcima80, total_de_vacinas: d.vacTotal, vacinas: d.vacinaGrupos.flatMap(g => g.items.map(v => ({ grupo: g.titulo, vacina: v.label, cobertura: v.pct }))) },
-  }
-
-  try {
-    const resp = await openai.chat.completions.create({
-      model: MODEL,
-      temperature: 0.35,
-      max_tokens: 1200,
-      response_format: { type: 'json_object' },
-      messages: [
-        {
-          role: 'system',
-          content: `Você é um analista sênior de saúde pública e primeira infância. Receberá DADOS REAIS consolidados ${estadual ? 'do estado do Ceará' : 'da cidade de Fortaleza'} (nascidos vivos SINASC, mortalidade materna e infantil SIM/DATASUS, cobertura vacinal RNDS).
-Produza o conteúdo analítico do relatório com tom acolhedor, propositivo e sem alarmismo — mas DESCRITIVO e factual: relate o que os números mostram, sem concluir nada que eles não provem.
-
-ESCOPO — REGRA OBRIGATÓRIA:
-- Este relatório é ${estadual ? 'ESTADUAL: refere-se ao ESTADO DO CEARÁ. Use "o estado", "o Ceará". NUNCA diga "município".' : 'MUNICIPAL: refere-se à cidade de Fortaleza. Use "o município" ou "Fortaleza". Não compare com o Ceará (os dados do Ceará neste painel são apenas de Fortaleza).'}
-- Ao nomear o recorte, use "${ENT}".
-
-REGRAS DOS DADOS:
-- NUNCA invente números; baseie-se SOMENTE nos dados fornecidos. Se um dado for null/ausente, não o cite.
-- Cobertura vacinal é um ÍNDICE (pode passar de 100%); não trate como proporção simples.
-- Compare taxas com o Brasil de forma contextualizada, sem alarmismo.
-
-REGRAS DE INTERPRETAÇÃO — OBRIGATÓRIAS:
-- NÃO faça juízo de valor sobre nascidos vivos: o número de nascimentos não é bom nem ruim por si só. Nunca use "positivo", "negativo", "preocupante", "favorável" ou "excelente" para natalidade. Apenas descreva a série e a variação (valor, ano, diferença percentual).
-- Só diga que algo "melhorou", "piorou", "recuperou" ou "caiu" se os números fornecidos mostrarem isso, e ancore sempre no dado (ex.: "+1,7% sobre 2024, ainda 3,6% abaixo de 2022"). Compare com o ano anterior E com o início da série; se os dois sentidos divergirem, diga os dois.
-- Nunca atribua causa ("reflete esforço", "resultado de ações", "graças a") — os dados não mostram causa.
-- Mortalidade e cobertura vacinal podem ser avaliadas contra o Brasil ou a meta de 80%/95%, citando o número; não use adjetivos de elogio ou alarme.
-- Prefira frases curtas e específicas a conclusões gerais.
-
-Retorne SOMENTE JSON no formato:
-{
-  "resumoExecutivo": "Parágrafo único (3-5 frases) acolhedor sobre os indicadores ${ENT_ART} (nascidos vivos, mortalidade materna/infantil, cobertura vacinal).",
-  "notas": {
-    "nascidos": "1 frase sobre os nascidos vivos e sua evolução.",
-    "mortMaterna": "1 frase contextualizada sobre mortalidade materna comparando com o Brasil.",
-    "mortInfantil": "1 frase contextualizada sobre mortalidade infantil e causas evitáveis.",
-    "vacinal": "1 frase sobre cobertura vacinal em tom de incentivo, lembrando que é índice."
-  },
-  "insights": [
-    {"titulo": "título curto e informativo (sem adjetivo de elogio ou alarme)", "texto": "2-3 frases com orientação concreta"},
-    {"titulo": "...", "texto": "..."},
-    {"titulo": "...", "texto": "..."}
-  ],
-  "cartaBullets": [
-    "1 frase reconhecendo avanços ${ENT_ART}.",
-    "1 frase de orientação em vigilância da mortalidade materna/infantil.",
-    "1 frase de orientação sobre cobertura vacinal.",
-    "1 frase de compromisso com a primeira infância em Fortaleza."
-  ]
-}`,
-        },
-        { role: 'user', content: `DADOS:\n${JSON.stringify(resumo)}` },
-      ],
-    })
-    logOpenAIUsage('ce-narrativa', resp)
-    const r = JSON.parse(resp.choices[0].message.content!)
-    const insights = Array.isArray(r.insights) ? r.insights.slice(0, 3) : []
-    const cartaBullets = Array.isArray(r.cartaBullets) ? r.cartaBullets.slice(0, 4) : []
-    const resumoExecutivo = typeof r.resumoExecutivo === 'string' ? r.resumoExecutivo : ''
-    const notas = (r.notas && typeof r.notas === 'object') ? r.notas as Record<string, string> : {}
-    if (insights.length && cartaBullets.length) return { resumoExecutivo, notas, insights, cartaBullets }
-  } catch (err) {
-    console.error('[ce-gerar-relatorio] IA falhou:', err)
-  }
-
-  // fallback se IA indisponível
-  return {
-    resumoExecutivo: `${estadual ? 'O estado do Ceará' : `O município de ${d.local}`} apresenta um panorama consolidado da primeira infância, reunindo nascidos vivos, mortalidade materna e infantil e cobertura vacinal. Este relatório oferece uma leitura integrada desses indicadores para apoiar o planejamento de ações de cuidado.`,
-    notas: {
-      nascidos: 'O registro de nascidos vivos é a base para o cálculo das taxas de mortalidade e para o planejamento da rede de atenção materno-infantil.',
-      mortMaterna: 'Os dados de mortalidade materna devem ser lidos em contexto, considerando as referências estadual e nacional.',
-      mortInfantil: 'O monitoramento da mortalidade infantil, em especial das causas evitáveis, orienta o fortalecimento das ações preventivas.',
-      vacinal: 'A cobertura vacinal é um índice e pode passar de 100%; vacinas abaixo de 80% merecem atenção na busca ativa de crianças com o calendário em atraso.',
-    },
-    insights: [
-      { titulo: 'Fortalecer a vigilância', texto: 'O acompanhamento integrado de nascidos vivos e óbitos permite identificar oportunidades de melhoria na atenção materno-infantil.' },
-      { titulo: 'Causas evitáveis', texto: 'Priorizar a redução das mortes por causas evitáveis é um caminho concreto para melhorar os indicadores infantis.' },
-      { titulo: 'Cobertura vacinal', texto: 'Manter altas coberturas vacinais é uma das ações de maior impacto na saúde da primeira infância.' },
-    ],
-    cartaBullets: [
-      `Os indicadores apresentados subsidiam o planejamento das ações ${ENT_ART} para a primeira infância.`,
-      'Seguimos juntos no fortalecimento da vigilância da mortalidade materna e infantil.',
-      'Incentivamos a manutenção de altas coberturas vacinais em todas as faixas.',
-      'O compromisso com a primeira infância em Fortaleza orienta as próximas ações.',
-    ],
   }
 }
