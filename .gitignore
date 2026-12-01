@@ -1,0 +1,40 @@
+node_modules
+.env*
+dist
+.next
+Medsafe - Primeira Infância (Modelo Semântico) IA
+Medsafe - Primeira Infância Assistência Social.Report
+.commandcode
+.hermes
+tsconfig.tsbuildinfo
+.vercel
+.DS_Store
+logs
+data/.build-all-caches-state.json
+
+# cache interno de build do graphify — regenerável, não é o produto final
+# (esse é graph.json/GRAPH_REPORT.md, que continuam versionados)
+graphify-out/**/cache/
+graphify-out/**/.graphify_*
+data-core/graph/*/graphify-out/**/cache/
+data-core/graph/*/graphify-out/**/.graphify_*
+
+# raspagem SVAS (scripts/svas/): __pycache__ nunca versiona; tabelas_* são
+# checkpoint de retomada por indicador/ano (o script pula o que já existe),
+# ~42MB e regenerável raspando de novo — o que build-*-cache.js de fato lê
+# é consolidado_*/, que continua versionado.
+scripts/svas/__pycache__/
+scripts/svas/tabelas_*/
+
+# Supabase CLI local state
+supabase/.temp/
+
+# exports brutos com dado pessoal (nome/CPF/telefone) — nunca versionar
+data/fontes-privadas/
+
+# gerados / design
+*.tsbuildinfo
+src/PPI_Logos.ai
+
+# MCP local (credenciais do banco) — copie de .mcp.json.example
+.mcp.json

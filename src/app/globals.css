@@ -1,0 +1,463 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --scrollbar-thumb: #d0daf0;
+  --scrollbar-track: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  color: #1e293b;
+  font-family: 'Roboto', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv05', 'cv08', 'ss01';
+}
+
+body {
+  background-color: #f5f8ff;
+}
+
+/* Faint grid texture — evokes a data plane, sits beneath all content */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(27, 58, 107, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(27, 58, 107, 0.025) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 120% 90% at 50% 0%, black, transparent 75%);
+}
+
+/* Keep app chrome above the texture layer */
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Text selection in brand accent */
+::selection {
+  background: rgba(45, 190, 122, 0.22);
+  color: #0f3d29;
+}
+
+/* Refined keyboard focus ring (does not affect mouse clicks) */
+:focus-visible {
+  outline: 2px solid rgba(45, 190, 122, 0.55);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d0daf0;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b0bdd8;
+  background-clip: content-box;
+}
+
+/* Título de gráfico — mesma tipografia e cor da barra de navegação de abas */
+.chart-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+/* Título colorido contido (2026-10-29): barrinha na cor do painel (paleta do logo PPi) + texto num tom escurecido da mesma cor.
+   `--tc` (barra) e `--tt` (texto) vêm de [data-view] do <main> (app-client.tsx); sem data-view cai no cinza de antes. */
+.chart-title { position: relative; color: #64748b; padding-left: var(--tp, 0); }
+/* barra do tamanho da 1ª linha de texto (não da caixa: títulos com pb-2/border-b deixavam a barra maior e fora do centro) */
+[data-view] .chart-title::before { content: ''; position: absolute; left: 0; top: .15em; width: 3px; height: 1.2em; border-radius: 2px; background: #94A3B8; }
+[data-view] .chart-title { --tp: 8px; }
+[data-view='relatorio-dashboard'], [data-view='dashboard-implantacao'], [data-view='publico-educacao'] { --tc: #10956D; --tt: #0E7A5A; }
+[data-view='dashboard-educacao'] { --tc: #ED4DA3; --tt: #B03A7C; }
+[data-view='dashboard-assistencia'], [data-view='dashboard-ppaic'], [data-view='publico-ppaic'] { --tc: #9D4CB3; --tt: #7A3C8C; }
+[data-view='dashboard-saude'], [data-view='integracoes-educacao'] { --tc: #F26B00; --tt: #B5530F; }
+[data-view='intersetorial-analises'], [data-view='controle-externo'] { --tc: #F7B71B; --tt: #8F6A0A; }
+
+/* Scroll area with no visible scrollbar (still scrollable) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Loading shimmer */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    #eef2fa 25%,
+    #f5f8ff 50%,
+    #eef2fa 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ── Reusable design utilities (palette-safe) ───────────────────── */
+
+/* Soft elevated lift on hover */
+.lift {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -12px rgba(27, 58, 107, 0.22);
+}
+
+/* Frosted panel — for floating chrome like the input bar */
+.frost {
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+}
+
+
+/* Staggered entrance — apply .reveal and set --i on each child */
+.reveal {
+  opacity: 0;
+  animation: reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* Slow breathing glow for hero accents */
+.aura {
+  animation: aura-pulse 6s ease-in-out infinite;
+}
+
+/* Ring pulse for "ao vivo" indicators (Painel Ao Vivo) */
+.live-dot {
+  animation: live-pulse 2.2s ease-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes live-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(53,211,153,.55); }
+  70%  { box-shadow: 0 0 0 9px rgba(53,211,153,0); }
+  100% { box-shadow: 0 0 0 0 rgba(53,211,153,0); }
+}
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes aura-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
+
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Thinking state — pontos pulsantes por step */
+@keyframes thinking-dot {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50%       { opacity: 1;    transform: translateY(-3px); }
+}
+
+/* Step aparece de baixo pra cima com fade */
+@keyframes step-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Tick de conclusão */
+@keyframes tick-in {
+  0%   { stroke-dashoffset: 20; opacity: 0; }
+  60%  { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* Mensagem do usuário — vem da direita */
+@keyframes msg-user-in {
+  from { opacity: 0; transform: translateX(16px) translateY(6px); }
+  to   { opacity: 1; transform: translateX(0) translateY(0); }
+}
+
+/* Mensagem do assistente — vem da esquerda */
+@keyframes msg-ai-in {
+  from { opacity: 0; transform: translateX(-10px) translateY(6px); }
+  to   { opacity: 1; transform: translateX(0) translateY(0); }
+}
+
+/* Fade-in simples */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .aura, .accent-ring::after, .shimmer, .live-dot { animation: none; }
+  .reveal { opacity: 1; }
+}
+
+/* ── Painel Ao Vivo: animações das cenas (.av-scene = raiz de cada cena) ──
+   Cards sobem em sequência (stagger por posição entre irmãos), a linha do tempo revela coluna a coluna. fill-mode
+   "backwards" (não "both") pra não travar o transform depois da animação. */
+@keyframes av-rise {
+  from { opacity: 0; transform: translateY(18px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes av-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+@keyframes av-zoom {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.09); }
+}
+@keyframes av-pop {
+  0%   { transform: scale(0); opacity: 0; }
+  70%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.av-scene [class*="border-[#E4E9F1]"]:not([class*="duration-700"]),
+.av-scene .grid-cols-4 > div {
+  animation: av-rise 700ms cubic-bezier(.16,1,.3,1) backwards;
+}
+.av-scene [class*="border-[#E4E9F1]"]:nth-child(2), .av-scene .grid-cols-4 > div:nth-child(2) { animation-delay: 150ms; }
+.av-scene [class*="border-[#E4E9F1]"]:nth-child(3), .av-scene .grid-cols-4 > div:nth-child(3) { animation-delay: 300ms; }
+.av-scene [class*="border-[#E4E9F1]"]:nth-child(4), .av-scene .grid-cols-4 > div:nth-child(4) { animation-delay: 450ms; }
+.av-scene [class*="border-[#E4E9F1]"]:nth-child(n+5) { animation-delay: 600ms; }
+.av-scene .av-num { display: inline-block; animation: av-zoom 3.4s ease-in-out infinite; }
+.av-blink { animation: av-blink 2.2s ease-in-out 1.6s infinite; }
+.av-rise { animation: av-rise 700ms cubic-bezier(.16,1,.3,1) backwards; } /* apresentações interativas: atraso inline por bloco */
+.av-scene [class*="ring-4"] { animation: av-pop 600ms cubic-bezier(.16,1,.3,1) 500ms backwards; }
+
+
+/* Card KPI colorido: cor sólida (sem degradê/brilho/sombra, pedido do usuário 2026-10-22); a `bg` inline dá a cor.
+   `relative` fica: filhos absolutos (CardFloatBtn) dependem dele. */
+.kpi-grad { position: relative; border-radius: 6px; }
+/* Degradê (2026-10-29, pedido do usuário): overlay por cima da cor sólida inline — `background` inline zera background-image, por isso pseudo-elemento. */
+.kpi-grad::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,.18) 100%); }
+
+/* `--seg-cor` (opcional, no style do botão): cor própria da pílula ativa — sem ela vale a cor do painel (`--tc`). */
+/* Sub-abas em trilho segmentado (2026-10-29, pedido do usuário): TODOS os seletores em pílula (rounded-md text-xs font-semibold transition-all) viram
+   um trilho claro com a opção ativa como pílula branca com sombra — em vez de reescrever ~20 pontos, o visual é aplicado aqui por atributo.
+   Ativa = `text-white` (classe) ou cor branca inline; inativa = o resto. Fora do padrão: botões com `h-full` e a versão manual de EducacaoView (`data-seg-ok`). */
+button[class*="rounded-md"][class*="text-xs"][class*="font-semibold"][class*="transition-all"]:not([class*="h-full"]):not([data-seg-ok]) {
+  height: 22px; padding-top: 0; padding-bottom: 0; gap: 6px;
+  background: transparent !important; border-color: transparent !important; color: #64748b !important; box-shadow: none;
+}
+button[class*="rounded-md"][class*="text-xs"][class*="font-semibold"][class*="transition-all"]:not([class*="h-full"]):not([data-seg-ok]):hover {
+  background: rgba(255,255,255,.6) !important; color: #334155 !important;
+}
+button[class*="rounded-md"][class*="text-xs"][class*="font-semibold"][class*="transition-all"]:not([class*="h-full"]):not([data-seg-ok]):is([class~="text-white"], [style*="color: rgb(255, 255, 255)"]) {
+  background: #fff !important; color: var(--seg-cor, var(--tc, #0f172a)) !important; box-shadow: 0 1px 2px rgba(15,23,42,.14), 0 0 0 1px rgba(15,23,42,.04);
+}
+button[class*="rounded-md"][class*="text-xs"][class*="font-semibold"][class*="transition-all"]:not([class*="h-full"]):not([data-seg-ok]) > span[class*="bg-white"] { background: var(--seg-cor, var(--tc, #10956D)) !important; }
+div:has(> button[class*="rounded-md"][class*="text-xs"][class*="font-semibold"][class*="transition-all"]:not([class*="h-full"]):not([data-seg-ok])) {
+  background: #F7F9FD; border: 1px solid #E2E8F0; border-radius: 8px; padding: 3px; gap: 3px; width: fit-content; max-width: 100%; flex-wrap: wrap;
+}
+
+/* Trilho compacto (2026-10-30, pedido do usuário): seletores dentro do cabeçalho de um card (Todos/Frequência…, Taxa/Óbitos, Mensal/Trimestral) —
+   24px no total (botão 18 + padding 2×2 + borda 2) em vez de 30, pra a linha abaixo do título ficar na altura dos cards vizinhos. Usar junto com `-my-[3px]`. */
+.seg-sm { padding: 2px !important; gap: 2px !important; }
+.seg-sm > button { height: 18px !important; }
+
+/* Entrada suave dos cartões de insight quando a ordem muda (indicador escolhido na Visão Geral do PPAIC). */
+@keyframes insight-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.insight-in { animation: insight-in 180ms ease-out; }
+
+/* ── Tabelas (ver também TabelaDestaque.tsx, que pinta barras de dados e a coluna ordenada) ──
+   Primeira coluna em destaque e título da coluna ordenada marcado (fundo cinza claro + azul + traço laranja; os valores da coluna ficam sem fundo). */
+main table tbody td:first-child { font-weight: 600; color: #1E293B; }
+main table thead tr > th[data-sorted][data-sorted] { color: #1B3A6B; background-color: #ECEFF5; box-shadow: inset 0 -3px 0 0 #F97316; }
+/* cabeçalho fixo sempre opaco (as linhas rolam por baixo dele) */
+main thead.sticky.bg-white > tr > th { background-color: #fff; }
+
+/* RODAPÉ DE CARD — padrão único de distância (2026-11-16; docs/ui-core/UI_PATTERNS.md > "Rodapé de card"). Referência: "Taxa de Mortalidade Infantil (2025) | Por Cidade".
+   Todo card (gráfico ou tabela) termina numa FAIXA de 30px = 8px de respiro + linha de Fonte/total (~14px) + 8px até a borda. O TOPO da faixa é o limite:
+   rótulos do eixo X (colunas), barras horizontais e linhas da tabela vão até ele; a faixa abriga a Fonte (CardRodape) ou o TOTAL (tfoot / TabelaTotalFixo) e,
+   sem nada, fica vazia. O padding de baixo do card (pb-4/pb-5) some e o gap-* é descontado, então a distância é igual em qualquer card. Só flex-col; o mais interno
+   se houver card dentro de card; vale também nos painéis abertos (escopo [data-view], não `main`). */
+[data-view] .border.border-border.rounded-\[6px\].flex-col:has(.recharts-wrapper, [data-barlist], table):not(:has(.border.border-border.rounded-\[6px\].flex-col)) { padding-bottom: 0; }
+[data-view] .border.border-border.rounded-\[6px\].flex-col:has(.recharts-wrapper, [data-barlist], table):not(:has(.border.border-border.rounded-\[6px\].flex-col)):not(:has(.card-rodape, tfoot, [data-total-rodape]))::after { content: ''; display: block; flex-shrink: 0; height: 30px; }
+/* card com gap-*: a faixa cola no conteúdo (o gap entraria como espaço a mais) */
+[data-view] .border.border-border.rounded-\[6px\].flex-col:has(.recharts-wrapper, [data-barlist], table):not(:has(.border.border-border.rounded-\[6px\].flex-col)).gap-1:not(:has(.card-rodape, tfoot, [data-total-rodape]))::after, [data-view] .gap-1 > .card-rodape { margin-top: -4px; }
+[data-view] .border.border-border.rounded-\[6px\].flex-col:has(.recharts-wrapper, [data-barlist], table):not(:has(.border.border-border.rounded-\[6px\].flex-col)).gap-1\.5:not(:has(.card-rodape, tfoot, [data-total-rodape]))::after, [data-view] .gap-1\.5 > .card-rodape { margin-top: -6px; }
+[data-view] .border.border-border.rounded-\[6px\].flex-col:has(.recharts-wrapper, [data-barlist], table):not(:has(.border.border-border.rounded-\[6px\].flex-col)).gap-2:not(:has(.card-rodape, tfoot, [data-total-rodape]))::after, [data-view] .gap-2 > .card-rodape { margin-top: -8px; }
+[data-view] .border.border-border.rounded-\[6px\].flex-col:has(.recharts-wrapper, [data-barlist], table):not(:has(.border.border-border.rounded-\[6px\].flex-col)).gap-2\.5:not(:has(.card-rodape, tfoot, [data-total-rodape]))::after, [data-view] .gap-2\.5 > .card-rodape { margin-top: -10px; }
+[data-view] .border.border-border.rounded-\[6px\].flex-col:has(.recharts-wrapper, [data-barlist], table):not(:has(.border.border-border.rounded-\[6px\].flex-col)).gap-3:not(:has(.card-rodape, tfoot, [data-total-rodape]))::after, [data-view] .gap-3 > .card-rodape { margin-top: -12px; }
+[data-view] .border.border-border.rounded-\[6px\].flex-col:has(.recharts-wrapper, [data-barlist], table):not(:has(.border.border-border.rounded-\[6px\].flex-col)).gap-4:not(:has(.card-rodape, tfoot, [data-total-rodape]))::after, [data-view] .gap-4 > .card-rodape { margin-top: -16px; }
+/* a linha de TOTAL ocupa a faixa: 8px em cima e 8px embaixo do texto */
+[data-view] [data-total-rodape] td[class], [data-view] tfoot td[class], [data-view] tfoot th[class] { padding-top: 8px; padding-bottom: 8px; }
+
+/* Tabela "fixa": título + colunas em cima e Total embaixo ficam fora da rolagem; só o <tbody> rola (a barra começa abaixo das colunas).
+   Colunas por grade (--cols, definido na tabela); thead/tfoot reservam o mesmo gutter da barra do tbody pra alinhar. Ver UnidadeEscolarTable. */
+/* Linha só de contexto (ex.: filtro Atenção): esconde os números mas mantém as bordas das colunas. */
+.oculta-nums > td:not(:first-child) { color: transparent !important; }
+.oculta-nums > td:not(:first-child) * { visibility: hidden !important; }
+.tabela-fixa { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; width: 100%; }
+.tabela-fixa > thead, .tabela-fixa > tfoot { display: block; flex-shrink: 0; overflow: hidden; scrollbar-gutter: stable; }
+.tabela-fixa > tbody { display: block; flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+.tabela-fixa tr { display: grid; grid-template-columns: var(--cols); }
+.tabela-fixa th, .tabela-fixa td { display: block; min-width: 0; width: auto !important; max-width: none !important; }
+.tabela-fixa th[colspan] { grid-column: 1 / -1; }
+/* linha cinza leve embaixo dos títulos das colunas (separa do corpo que rola) */
+.tabela-fixa > thead > tr:last-child > th { border-bottom: 1px solid #E2E8F0; }
+
+/* Modo Anônimo (src/lib/anonimo.ts): mapa neutro (ver PiauiMap) e sem clique/hover. */
+html[data-anonimo] .ppi-mapa { pointer-events: none; }
+
+/* ── Tema Pacto (RelatorioDashboardV2 tema="pacto", 2026-11-25): cantos de 20px, sombra suave e fontes do mockup "trilha" (ce-fi-painel-b-trilha.html).
+   Só vale dentro de [data-tema="pacto"]: o PPI v2 e os demais painéis não mudam. Fontes (Baloo 2 + Nunito) entram por <link> quando o painel abre. */
+[data-tema="pacto"] { font-family: 'Nunito', 'Roboto', system-ui, sans-serif; }
+[data-tema="pacto"] h1, [data-tema="pacto"] .chart-title { font-family: 'Baloo 2', 'Nunito', sans-serif; }
+[data-tema="pacto"] [class*="rounded-[6px]"] { border-radius: 15px !important; box-shadow: none !important; border-color: #EFEAE0; }
+[data-tema="pacto"] .kpi-grad { border-radius: 15px; }
+[data-tema="pacto"] header { background: #fff; border-color: #EFEAE0; }
+
+/* Tema Pacto — pílulas, filtros e gráficos (2026-11-25). Pílula ativa usa a cor da seção (--tc, definida na raiz do painel). */
+[data-tema="pacto"] button[class*="rounded-md"][class*="text-xs"][class*="font-semibold"]:not([class*="h-full"]) { border-radius: 999px !important; }
+[data-tema="pacto"] div:has(> button[class*="rounded-md"][class*="text-xs"][class*="font-semibold"]:not([class*="h-full"])) { border-radius: 999px !important; background: #fff !important; border-color: #EFEAE0 !important; padding: 3px 4px !important; box-shadow: 0 2px 8px rgba(20,35,60,.06); }
+/* filtros do cabeçalho (Território, Cidade, período): cápsula com borda quente */
+[data-tema="pacto"] header button { border-radius: 999px !important; border-color: #D9D3C6 !important; }
+/* botão principal do cabeçalho (Relatórios): amarelo do logo com texto escuro, como no mockup "mosaico" */
+[data-tema="pacto"] header button[title*="modo interativo"], [data-tema="pacto"] header button[title="Gerando…"] { background: #F4A94E !important; color: #14233C !important; border-color: #F4A94E !important; }
+/* gráficos: grade e eixos suaves, fonte do tema, tooltip arredondado, trilho de fundo quente e arredondado */
+[data-tema="pacto"] .recharts-cartesian-grid line { stroke: #EFEAE0 !important; }
+[data-tema="pacto"] .recharts-cartesian-axis-tick-value { font-family: 'Nunito', 'Roboto', sans-serif; fill: #5D6B7E; }
+[data-tema="pacto"] .recharts-default-tooltip { border-radius: 14px !important; border: 0 !important; box-shadow: 0 10px 24px rgba(20,35,60,.18) !important; font-family: 'Nunito', 'Roboto', sans-serif; }
+[data-tema="pacto"] [data-trilho] { fill: #F6F3EC !important; rx: 12px; }
+[data-tema="pacto"] [data-barlist] > div[aria-hidden][class*="rounded-[3px]"] { background: #F6F3EC !important; border-radius: 12px !important; }
+
+/* Tema Pacto — cards KPI no estilo do mockup "trilha" (ce-fi-painel-b-trilha.html): cantos de 20px, cor chapada, rótulo em caixa-alta sem linha, número em Baloo 2 e um
+   arco translúcido no canto. A cor de cada card cicla pelas 4 cores do logo (azul, coral, verde, laranja) pela posição na fileira; verde e laranja levam texto escuro. */
+[data-tema="pacto"] .kpi-grad { border-radius: 15px; overflow: hidden; box-shadow: none; }
+[data-tema="pacto"] .kpi-grad::before { display: none; }
+[data-tema="pacto"] .kpi-grad::after { content: ''; position: absolute; right: -18px; bottom: -22px; width: 90px; height: 70px; border-radius: 50% 50% 0 0; background: rgba(255,255,255,.18); transform: rotate(-12deg); pointer-events: none; }
+[data-tema="pacto"] .kpi-grad > span:first-child { border-bottom: 0 !important; padding-bottom: 2px !important; margin-bottom: 2px !important; font-weight: 800 !important; letter-spacing: .12em !important; color: rgba(255,255,255,.92) !important; }
+/* texto sempre branco em todos os cards KPI do Pacto (inclusive a linha de baixo, que vinha em branco translúcido) */
+[data-tema="pacto"] .kpi-grad, [data-tema="pacto"] .kpi-grad span { color: #fff !important; }
+[data-tema="pacto"] .kpi-grad span[style*="font-size: 24px"] { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 32px !important; font-weight: 800 !important; }
+[data-tema="pacto"] .kpi-grad:nth-child(4n+1) { background: #5282C2 !important; }
+[data-tema="pacto"] .kpi-grad:nth-child(4n+2) { background: #EF817D !important; }
+[data-tema="pacto"] .kpi-grad:nth-child(4n+3) { background: #AFCE6D !important; }
+[data-tema="pacto"] .kpi-grad:nth-child(4n+4) { background: #F4A94E !important; }
+
+/* Tema Pacto — títulos, gráficos e tabelas no estilo do mockup "trilha" (2026-11-25): título em Baloo 2 com marcador quadrado arredondado na cor da seção (sem a linha embaixo),
+   linhas grossas e arredondadas com pontos de miolo branco, área suave, tabela com cabeçalho espaçado e linhas zebradas quentes.
+   Limite: o Recharts desenha os rótulos de valor como texto SVG, então os "balões" coloridos do mockup (valor numa pílula) não saem só com CSS — o rótulo ganha fonte do tema e um halo branco. */
+[data-tema="pacto"] .chart-title:not(th) { display: flex; align-items: center; gap: 9px; font-size: 16px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; color: #14233C !important; padding-left: 0 !important; border-bottom: 0 !important; }
+[data-tema="pacto"] .chart-title:not(th)::before { position: static !important; width: 13px !important; height: 13px !important; border-radius: 4px !important; flex: none; background: var(--tc, #EA5F28) !important; }
+[data-tema="pacto"] .recharts-line-curve, [data-tema="pacto"] .recharts-area-curve { stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; }
+[data-tema="pacto"] .recharts-line-dots circle, [data-tema="pacto"] .recharts-area-dots circle { r: 6px; fill: #fff; stroke-width: 3.5px; }
+[data-tema="pacto"] .recharts-area-area { fill-opacity: .16; }
+[data-tema="pacto"] .recharts-legend-item-text { color: #5D6B7E !important; font-family: 'Nunito', 'Roboto', sans-serif; }
+[data-tema="pacto"] table thead th:not(.chart-title) { font-size: 11.5px !important; letter-spacing: .12em !important; text-transform: uppercase; color: #5D6B7E !important; font-weight: 700 !important; }
+/* Tabela do Pacto (mockup tabelas-3-versoes V2 "Barras de dados"), em TODAS as tabelas do painel externo: sem linha laranja no cabeçalho, sem grade (nem linhas verticais), sem realce da coluna ordenada
+   (só a seta ▲/▼ indica a ordenação) e linhas alternadas bege de cantos redondos. As barras dos números são desenhadas em TabelaDestaque (td[data-bar]). */
+[data-tema="pacto"] table { border-collapse: separate !important; border-spacing: 0 !important; }
+[data-tema="pacto"] table thead th, [data-tema="pacto"] table tbody td { border: 0 !important; }
+[data-tema="pacto"] table thead th { box-shadow: none !important; } /* o TabelaDestaque põe uma linha de 1px embaixo de cada título */
+[data-tema="pacto"] table thead tr > th[data-sorted][data-sorted] { background-color: transparent !important; box-shadow: none !important; }
+[data-tema="pacto"] table tbody tr:nth-child(even) { background: transparent; }
+[data-tema="pacto"] table tbody tr:nth-child(even) > td { background-color: #FBF8F1; }
+[data-tema="pacto"] table tbody tr > td:first-child { border-radius: 12px 0 0 12px; }
+[data-tema="pacto"] table tbody tr > td:last-child { border-radius: 0 12px 12px 0; }
+[data-tema="pacto"] table td[data-bar] { position: relative; text-align: right; padding-right: 76px !important; white-space: nowrap; }
+[data-tema="pacto"] table td[data-bar]::before, [data-tema="pacto"] table td[data-bar]::after { content: ''; position: absolute; right: 10px; top: 50%; height: 6px; margin-top: -3px; border-radius: 99px; pointer-events: none; }
+[data-tema="pacto"] table td[data-bar]::before { width: 56px; background: #EFE9DB; }
+[data-tema="pacto"] table td[data-bar]::after { width: calc(56px * var(--w, 0) / 100); background: var(--bc, #F4A94E); }
+[data-tema="pacto"] table { font-family: 'Nunito', 'Roboto', sans-serif; }
+
+/* Tema Pacto — "hero" das views de mortalidade/nascidos vivos (card verde grande, classe .kpi-hero): mesmo visual dos KPIs do mockup "trilha" — cor chapada do logo, rótulo sem linha,
+   número em Baloo 2 grande e arco translúcido no canto. */
+[data-tema="pacto"] .kpi-hero { background: #5282C2 !important; border-radius: 15px !important; overflow: hidden; box-shadow: none; }
+[data-tema="pacto"] .kpi-hero::after { content: ''; position: absolute; right: -18px; bottom: -22px; width: 110px; height: 84px; border-radius: 50% 50% 0 0; background: rgba(255,255,255,.18); transform: rotate(-12deg); pointer-events: none; }
+[data-tema="pacto"] .kpi-hero > p:first-child { border-bottom: 0 !important; padding-bottom: 2px !important; margin-bottom: 8px !important; font-weight: 800 !important; letter-spacing: .12em !important; color: rgba(255,255,255,.92) !important; }
+[data-tema="pacto"] .kpi-hero > p:nth-child(2) { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 46px !important; font-weight: 800 !important; line-height: 1 !important; }
+[data-tema="pacto"] .kpi-hero > p:nth-child(3) { color: rgba(255,255,255,.92) !important; }
+
+/* Tema Pacto — resto da adaptação (2026-11-25): balões de valor (PilulasPacto), notas, selo de variação, carregando, menus e mapa. As cores de gráficos vêm de lib/temaPacto.ts. */
+/* popover do "?" (CardNota): arredondado, com filete na cor da seção, como as caixas "Apontamento" do mockup */
+[data-tema="pacto"] [class*="z-[1000]"][class*="rounded-[6px]"] { border-radius: 14px !important; border: 0 !important; border-left: 4px solid var(--tc, #5282C2) !important; box-shadow: 0 12px 28px rgba(20,35,60,.18) !important; background: #fff; }
+/* selo de variação (↑ 12%) dos cards: pílula laranja com texto escuro */
+[data-tema="pacto"] span[title="Variação vs ano anterior"] { background: #F4A94E !important; color: #14233C !important; border-radius: 999px !important; padding: 2px 9px !important; }
+/* carregando (skeleton) em tom quente */
+[data-tema="pacto"] .animate-pulse { background: #EEE9DE !important; }
+/* menus que abrem (filtros Território/Cidade, Relatórios) */
+[data-tema="pacto"] [class*="shadow-elev-3"] { border-radius: 18px !important; border: 1px solid #EFEAE0 !important; box-shadow: 0 16px 36px rgba(20,35,60,.2) !important; }
+/* Campo "Pesquisar…" dos menus de filtro (SearchSelect): pílula completa, no mesmo fundo bege do chip de valor, em vez dos cantos de 8px cinza. */
+[data-tema="pacto"] [class*="shadow-elev-3"] > div.bg-gray-100 { border-radius: 999px !important; background: #F3EFE6 !important; padding: 7px 14px !important; }
+/* Mapa do Piauí: gira o matiz (verde → azul do logo; rosa das gestantes → laranja); o mapa só tem preenchimentos e traços, sem texto */
+[data-tema="pacto"] .ppi-mapa svg, [data-tema="pacto"] svg.ppi-mapa { filter: hue-rotate(65deg) saturate(.92); }
+
+/* Tema Pacto — avisos (as faixas amarelas das views, ex.: "Esta aba mede as escolas…") no formato da caixa "Apontamento" do mockup "trilha":
+   cantos de 12px, filete de 4px na esquerda, fundo em tom claro do azul do logo e destaque (negrito) na cor escura. */
+[data-tema="pacto"] [style*="rgb(255, 246, 219)"] { background: #E8F0FA !important; border: 0 !important; border-left: 4px solid #5282C2 !important; border-radius: 12px !important; padding: 11px 18px !important; box-shadow: none !important; }
+[data-tema="pacto"] [style*="rgb(255, 246, 219)"] b, [data-tema="pacto"] [style*="rgb(255, 246, 219)"] strong { color: #27487D; }
+
+/* Tema Pacto — título que é uma CÉLULA de tabela (th.chart-title, ex.: "Resultados | Por Unidade Escolar"): display:flex quebrava o colSpan e a tabela inteira; aqui só tipografia,
+   e o marcador vai no primeiro texto de dentro. */
+[data-tema="pacto"] th.chart-title { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 16px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; color: #14233C !important; padding-left: 0 !important; border-bottom: 0 !important; }
+[data-tema="pacto"] th.chart-title span:first-child::before { content: ''; display: inline-block; width: 13px; height: 13px; border-radius: 4px; background: var(--tc, #EA5F28); margin-right: 9px; vertical-align: -1px; }
+
+/* Tema Pacto — cabeçalho em cartão flutuante: os botões do V2 usam self-end (alinhavam embaixo na barra de 73px); no cartão de duas linhas ficam centralizados. */
+[data-tema="pacto"] header .self-end { align-self: center; }
+
+/* Tema Pacto — cabeçalho "banda colorida" (mockup pacto-header-v2-banda-colorida): cada filtro (SearchSelect) vira uma cápsula branca com o título dentro; o menu que abre fica como era. */
+[data-tema="pacto"] header[data-banda] { background-clip: border-box; border: 0 !important; }
+/* Cápsula de filtro = .cap do mockup pacto-portfolio-v2-bento-de-cor: 36px, branca, sombra 0 6px 14px, rótulo 10px/.14em em #94A3B8 (sem ícone) e valor num chip #F3EFE6 (padding 5px 12px, 13px/800). */
+/* botões da linha de ações do cabeçalho (Relatórios, dúvida, compartilhar, recarregar, tela cheia) vêm com 30px inline; no Pacto ficam com os mesmos 34px dos filtros e do botão anônimo */
+[data-tema="pacto"] .acoes-pacto button[style*="height: 30px"] { height: 34px !important; }
+[data-tema="pacto"] .acoes-pacto button[style*="width: 30px"] { width: 34px !important; }
+[data-tema="pacto"] header[data-banda] .relative.flex.flex-col.gap-0\.5 { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 8px !important; height: 34px; width: max-content !important; min-width: 0 !important; max-width: none !important; padding: 0 6px 0 14px; border-radius: 999px; background: #fff; color: #14233C; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+/* o bloco do rótulo perde o espaçador invisível (que alargava a cápsula) e o ícone */
+[data-tema="pacto"] header[data-banda] .relative.flex.flex-col.gap-0\.5 > div:first-child { padding: 0 !important; text-align: left; display: flex; align-items: center; width: auto !important; }
+[data-tema="pacto"] header[data-banda] .relative.flex.flex-col.gap-0\.5 > div:first-child > [aria-hidden], [data-tema="pacto"] header[data-banda] .relative.flex.flex-col.gap-0\.5 > div:first-child svg { display: none !important; }
+[data-tema="pacto"] header[data-banda] .relative.flex.flex-col.gap-0\.5 > div:first-child span { font-size: 10px !important; letter-spacing: .14em !important; color: #94A3B8 !important; line-height: 1 !important; padding: 0 !important; }
+[data-tema="pacto"] header[data-banda] .relative.flex.flex-col.gap-0\.5 > button { display: inline-flex; align-items: center; gap: 5px; background: #F3EFE6 !important; border: 0 !important; border-radius: 999px !important; height: auto !important; padding: 5px 12px !important; box-shadow: none !important; width: auto !important; min-width: 0 !important; font-weight: 800; }
+[data-tema="pacto"] header[data-banda] .relative.flex.flex-col.gap-0\.5 > button > span:first-child { color: #14233C !important; font-size: 13px !important; font-weight: 800 !important; line-height: 1 !important; }
+
+/* Tema Pacto — células de mapa de calor (grade de quadrados com rounded-[4px], ex.: Nutrição "medida × idade"): cantos de 12px, como os cards. */
+[data-tema="pacto"] .grid > div[class*="rounded-[4px]"] { border-radius: 12px !important; }
+
+/* Tema Pacto — sem as linhas tracejadas das listas de barras (a guia horizontal entre o rótulo e a barra e o divisor vertical, `1px dashed #cbd5e1` no BarListChart):
+   mantém o espaço, só fica transparente. */
+[data-tema="pacto"] div[style*="dashed"][style*="203, 213, 225"] { border-color: transparent !important; }
+
+
+/* ── Interativo (ApresentacaoAoVivo) no painel Pacto EXTERNO: só quando o overlay recebe pacto (data-apr-pacto) ── */
+[data-apr-pacto], [data-apr-pacto] > div { background-color: #F1EDE3 !important; font-family: 'Nunito', system-ui, sans-serif; }
+[data-apr-pacto] .font-black, [data-apr-pacto] h2 { font-family: 'Baloo 2', 'Nunito', sans-serif; }
+[data-apr-pacto] .apr-faixa { display: none; }
+[data-apr-pacto] .apr-card { border: 0 !important; border-radius: 22px; box-shadow: 0 8px 22px rgba(20,35,60,.08); }
+[data-apr-pacto] .apr-tag { border-radius: 9999px; padding-left: 24px; padding-right: 24px; }
+[data-apr-pacto] .apr-btn { border: 0; border-radius: 9999px; background: #fff; box-shadow: 0 3px 10px rgba(20,35,60,.1); }
+[data-apr-pacto] .apr-btn:hover { background: #FBF8F1; }
+[data-apr-pacto] .bg-\[\#E6ECF4\] { background-color: #EFE9DB; }
+[data-apr-pacto] .bg-\[\#F5F8FC\] { background-color: #FBF8F1; }
+[data-apr-pacto] .bg-\[\#18406E\] { background-color: #5282C2; }
+[data-apr-pacto] .text-\[\#18406E\] { color: #14233C; }
