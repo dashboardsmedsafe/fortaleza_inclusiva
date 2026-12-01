@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
-import { requirePageAccess } from '@/lib/page-access'
 
 /**
  * Fonte: data/ce-cobertura-vacinal-cache.json, pré-agregado por
@@ -23,8 +22,6 @@ function loadCache(): Cache {
 }
 
 export async function GET(req: Request) {
-  const guard = await requirePageAccess(req, 'dashboard-apresentacao')
-  if (guard instanceof NextResponse) return guard
 
   const { searchParams } = new URL(req.url)
   const vacinaParam = searchParams.get('vacina') ?? 'BCG'

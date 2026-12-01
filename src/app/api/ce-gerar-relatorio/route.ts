@@ -1,11 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createHash } from 'crypto'
-import { requirePageAccess } from '@/lib/page-access'
 import OpenAI from 'openai'
 import { buildCePresentation } from '@/lib/presentationTemplate'
 import { buildCeSlidesHtml } from '@/lib/presentationHtml'
 import { buildCeReportHtml, type CeReportData, type ReportNarrative, type ReportVacinaGrupo } from '@/lib/reportTemplate'
-import { withDailyCache } from '@/lib/aiReportCache'
 import { BR_MAT, BR_INF } from '@/lib/referenciasNacionais'
 import { logOpenAIUsage } from '@/lib/openaiUsageLog'
 
@@ -57,9 +55,6 @@ function agruparVacinas(vacMap: Record<string, number>): ReportVacinaGrupo[] {
 }
 
 export async function GET(req: Request) {
-  const guard = await requirePageAccess(req, 'dashboard-apresentacao')
-  if (guard instanceof NextResponse) return guard
-
   try {
     const { searchParams } = new URL(req.url)
     const cidade = 'Fortaleza' // Painel Fortaleza Inclusiva: os dados do Ceará são só de Fortaleza
@@ -159,7 +154,7 @@ export async function GET(req: Request) {
 
     /* a chave inclui um hash dos dados: se um número (ou a referência nacional) mudar, o texto da IA é regerado em vez de reaproveitar o do dia com valores velhos */
     const hashDados = createHash('md5').update(JSON.stringify(data)).digest('hex').slice(0, 10)
-    const narrative = await withDailyCache(`ce:v2:${local}:${hashDados}`, () => gerarNarrativa(data))
+    const narrative = await gerarNarrativa(data)
     if (searchParams.get('formato') === 'pptx') {
       const buf = (await buildCePresentation(data, narrative).write({ outputType: 'nodebuffer' })) as Buffer
       return new Response(buf as unknown as BodyInit, {

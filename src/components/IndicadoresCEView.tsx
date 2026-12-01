@@ -5,7 +5,6 @@ import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContai
 import { useCeMetrics } from '@/lib/useCeMetrics'
 import { Skeleton } from './Skeleton'
 import CountUp from '@/components/CountUp'
-import CardFloatBtn from '@/components/CardFloatBtn'
 import CardRodape from './CardRodape'
 import CardNota from '@/components/CardNota'
 
@@ -20,7 +19,6 @@ type Aba = 'nascidos' | 'materna' | 'infantil'
 
 const GRUPOS: Grupo[] = ['Infantil', 'Neonatal', 'Pós-neonatal']
 const COR_NASC = '#2DBE7A', COR_MAT = '#E86F3A', COR_TOTAIS = '#E86F3A', COR_EVIT = '#1B3A6B'
-const NAV = { page: 'Painel - Fortaleza Inclusiva', tab: 'Nascidos Vivos e Mortalidade' }
 const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
 const ABAS: { id: Aba; label: string; cor: string }[] = [
   { id: 'nascidos', label: 'Nascidos Vivos', cor: '#1B5E42' },
@@ -41,7 +39,6 @@ function Kpi({ cor, titulo, itens, nota }: { cor: string; titulo: string; itens:
         ))}
       </div>
       <CardNota tone="dark" texto={nota} />
-      <CardFloatBtn navContext={NAV} title={titulo} />
     </div>
   )
 }
@@ -165,7 +162,6 @@ export default function IndicadoresCEView({ cidade, active = true, forceOnMount 
         </div>
         <CardRodape>{fonte}</CardRodape>
         <CardNota texto={nota} />
-        <CardFloatBtn navContext={NAV} title={titulo} />
       </div>
     </div>
   )

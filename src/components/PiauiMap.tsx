@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
-import { isAnonimo } from '@/lib/anonimo'
 import { useCidadeHover, type CidadeHoverStore } from '@/lib/cidadeHover'
 import { normNome } from '@/lib/normNome'
 
@@ -144,7 +143,7 @@ function RealceExterno({ store, paths, selecionado, localAtivo }: { store: Cidad
 /** Faixa do mapa de calor por classes (tema Pacto): cor própria + teste do valor. A legenda vira botões; clicar numa faixa apaga as outras em cinza. */
 export interface FaixaMapa { label: string; cor: string; test: (v: number) => boolean }
 
-function PiauiMapInner({ selectedCity, zoomCities, apagarFora, onSelectCity, heatValues: heatValuesProp, heatColorFn: heatColorFnProp, heatLabel, heatValueFormatter, noDataFill, selectedFill, selectedStroke, faixas, fundo = FUNDO_PADRAO, realce = true, hoverStore }: { /** hover cruzado com a lista de municípios ao lado: o mesmo `criarCidadeHover()` passado ao `BarListChart` (não re-renderiza a tela) */ hoverStore?: CidadeHoverStore; /** fundo do mapa (CSS `background`); padrão: halo claro atrás do estado (degradê radial) */ fundo?: string; /** sombra sob a silhueta do estado + realce do município sob o mouse (contorno escuro, clareia, etiqueta com nome e valor junto ao cursor); ligado por padrão em todos os mapas */ realce?: boolean; selectedCity?: string; zoomCities?: string[]; /** com zoomCities e sem cidade selecionada: apaga (cinza) as cidades de fora do recorte */ apagarFora?: boolean; onSelectCity?: (nome: string) => void; heatValues?: Record<string, number>; heatColorFn?: (v: number) => string; heatLabel?: string; heatValueFormatter?: (v: number) => string; noDataFill?: string; selectedFill?: string; selectedStroke?: string; /** mapa de calor por faixas clicáveis (substitui a escala contínua) */ faixas?: FaixaMapa[] }) {
+export default function PiauiMap({ selectedCity, zoomCities, apagarFora, onSelectCity, heatValues: heatValuesProp, heatColorFn: heatColorFnProp, heatLabel, heatValueFormatter, noDataFill, selectedFill, selectedStroke, faixas, fundo = FUNDO_PADRAO, realce = true, hoverStore }: { /** hover cruzado com a lista de municípios ao lado: o mesmo `criarCidadeHover()` passado ao `BarListChart` (não re-renderiza a tela) */ hoverStore?: CidadeHoverStore; /** fundo do mapa (CSS `background`); padrão: halo claro atrás do estado (degradê radial) */ fundo?: string; /** sombra sob a silhueta do estado + realce do município sob o mouse (contorno escuro, clareia, etiqueta com nome e valor junto ao cursor); ligado por padrão em todos os mapas */ realce?: boolean; selectedCity?: string; zoomCities?: string[]; /** com zoomCities e sem cidade selecionada: apaga (cinza) as cidades de fora do recorte */ apagarFora?: boolean; onSelectCity?: (nome: string) => void; heatValues?: Record<string, number>; heatColorFn?: (v: number) => string; heatLabel?: string; heatValueFormatter?: (v: number) => string; noDataFill?: string; selectedFill?: string; selectedStroke?: string; /** mapa de calor por faixas clicáveis (substitui a escala contínua) */ faixas?: FaixaMapa[] }) {
   /* Com cidade selecionada a tela costuma refazer a consulta só dessa cidade (os outros municípios somem e a escala muda).
      Congela os valores/cores do mapa do momento SEM seleção, pra cor da cidade no zoom ser a de antes do clique em qualquer mapa.
      Chave: rótulo + recorte, então trocar métrica/ano/território invalida o congelado. */
@@ -380,8 +379,3 @@ function PiauiMapInner({ selectedCity, zoomCities, apagarFora, onSelectCity, hea
   )
 }
 
-/* Modo Anônimo (src/lib/anonimo.ts): Piauí inteiro em cor neutra — sem cidade destacada, zoom, calor nem hover (qualquer um deles denunciaria o município). */
-export default function PiauiMap(props: ComponentProps<typeof PiauiMapInner>) {
-  if (!isAnonimo()) return <PiauiMapInner {...props} />
-  return <PiauiMapInner fundo={props.fundo} noDataFill={props.noDataFill} realce={false} />
-}

@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
-import { requirePageAccess } from '@/lib/page-access'
 
 /**
  * Fonte: data/ce-mortalidade-infantil-cache.json, pré-agregado por
@@ -31,8 +30,6 @@ const taxa = (obitos: number, nascidos: number, casas: number) => {
 }
 
 export async function GET(req: Request) {
-  const guard = await requirePageAccess(req, 'dashboard-apresentacao')
-  if (guard instanceof NextResponse) return guard
 
   const { searchParams } = new URL(req.url)
   const grupoParam = searchParams.get('grupo') ?? 'Infantil'

@@ -14,7 +14,6 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@react-pdf/renderer": "^4.9.0",
     "@sparticuz/chromium-min": "^131.0.1",
-    "@supabase/supabase-js": "^2.49.2",
     "dompurify": "^3.4.17",
     "html2canvas": "^1.4.1",
     "jpeg-js": "^0.4.4",

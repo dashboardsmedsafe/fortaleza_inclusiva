@@ -327,8 +327,6 @@ main thead.sticky.bg-white > tr > th { background-color: #fff; }
 /* linha cinza leve embaixo dos títulos das colunas (separa do corpo que rola) */
 .tabela-fixa > thead > tr:last-child > th { border-bottom: 1px solid #E2E8F0; }
 
-/* Modo Anônimo (src/lib/anonimo.ts): mapa neutro (ver PiauiMap) e sem clique/hover. */
-html[data-anonimo] .ppi-mapa { pointer-events: none; }
 
 /* ── Tema Pacto (RelatorioDashboardV2 tema="pacto", 2026-11-25): cantos de 20px, sombra suave e fontes do mockup "trilha" (ce-fi-painel-b-trilha.html).
    Só vale dentro de [data-tema="pacto"]: o PPI v2 e os demais painéis não mudam. Fontes (Baloo 2 + Nunito) entram por <link> quando o painel abre. */

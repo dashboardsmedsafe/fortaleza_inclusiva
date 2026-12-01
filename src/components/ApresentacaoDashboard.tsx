@@ -6,7 +6,6 @@ import { useRefreshCooldown } from '@/lib/useRefreshCooldown'
 import { Fragment, useEffect, useState } from 'react'
 import { MapPin, Maximize2, Minimize2, RefreshCw, MapPinned } from 'lucide-react'
 import PainelSelo from './PainelSelo'
-import CardToolButtons from './CardToolButtons'
 import { corNav } from '@/lib/nav-items'
 import { useCorTitulos } from '@/lib/useCorTitulos'
 import CoberturaVacinalCEView from './CoberturaVacinalCEView'
@@ -117,7 +116,6 @@ export default function ApresentacaoDashboard({ onTogglePresentation, isPresenti
 
         <div className="flex items-center gap-3 shrink-0">
           <RelatoriosMenu docs={relDocs} tools={[]} atual="ceara" ocupado={relLoading || apresLoading} />
-          <CardToolButtons />
           <button
             onClick={() => trigger(() => setReloadKey((k) => k + 1))}
             disabled={onCooldown}

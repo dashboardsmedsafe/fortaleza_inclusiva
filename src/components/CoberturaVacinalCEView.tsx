@@ -6,7 +6,6 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceL
 import { useCeMetrics } from '@/lib/useCeMetrics'
 import { Skeleton } from './Skeleton'
 import CountUp from '@/components/CountUp'
-import CardFloatBtn from '@/components/CardFloatBtn'
 import CardRodape from './CardRodape'
 import CardNota from '@/components/CardNota'
 
@@ -75,7 +74,6 @@ function fmtPct(n: number) {
 }
 
 
-const NAV = { page: 'Painel - Fortaleza Inclusiva', tab: 'Cobertura Vacinal' }
 const FONTE = 'Fonte: Rede Nacional de Dados em Saúde (RNDS)'
 
 function VacinaCard({ label, pct, ativo, onSelect }: { label: string; pct: number | undefined; ativo: boolean; onSelect: () => void }) {
@@ -122,7 +120,6 @@ export default function CoberturaVacinalCEView({ cidade, active = true, forceOnM
         ))}
         <CardRodape>{FONTE}</CardRodape>
         <CardNota texto={`Cobertura vacinal do ano mais recente por vacina (RNDS). Verde: ${THRESHOLD}% ou mais; laranja: abaixo. Clique numa vacina para ver a evolução anual.`} />
-        <CardFloatBtn navContext={NAV} title="Quadro de Cobertura Vacinal" />
       </div>
 
       <div className="relative group bg-card border border-border rounded-[6px] pt-2 px-4 pb-4 flex flex-col overflow-hidden min-h-0">
@@ -158,7 +155,6 @@ export default function CoberturaVacinalCEView({ cidade, active = true, forceOnM
         </div>
         <CardRodape>{FONTE}</CardRodape>
         <CardNota texto="Evolução anual da cobertura da vacina escolhida. A linha tracejada marca a meta de 95%." />
-        <CardFloatBtn navContext={NAV} title={`Cobertura Vacinal Anual | ${sel}`} />
       </div>
     </div>
   )

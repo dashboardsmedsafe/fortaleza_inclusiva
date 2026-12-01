@@ -1,9 +1,4 @@
 import { NextResponse } from 'next/server'
-import { logAccess } from '@/lib/accessLog'
-import { requirePageAccess } from '@/lib/page-access'
-import { publicPageForRequest, PAGINAS_POR_CIDADE } from '@/lib/publicHosts'
-import { cidadeFromCookie } from '@/lib/cidadeSession'
-import { ALL_PAGE_IDS } from '@/lib/nav-items'
 import { existsSync } from 'fs'
 import puppeteer, { type LaunchOptions } from 'puppeteer-core'
 import { slimPdf } from '@/lib/pdfSlim'
@@ -74,18 +69,14 @@ async function resolveLaunchOptions(): Promise<LaunchOptions | undefined> {
 const HOSTS_PERMITIDOS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com'])
 const HTML_MAX_BYTES = 8 * 1024 * 1024
 
-// Rate limit por IP SÓ no host sem nenhum login (ppaic-dados): cada chamada sobe um Chromium (até 60 s), então ali
-// é vetor de custo/DoS (auditoria 2026-10-30). NÃO vale para usuário logado (a exportação em lote do PainelPPAIC
-// manda ~225 PDFs em sequência) nem para os hosts por cidade (já exigem senha). Folgado (30/5 min) porque IP não
+// Rate limit por IP: a rota é pública e cada chamada sobe um Chromium (até 60 s) — vetor de custo/DoS. Folgado (30/5 min) porque IP não
 // é pessoa: oficina/escola/prefeitura saem pelo mesmo IP. Sem IP identificável não limita (um balde único
 // juntaria todo mundo). Em memória, por instância — ponytail: sem limite global entre instâncias serverless;
-// trocar por contador compartilhado (Supabase/Redis) se virar problema real.
+// trocar por contador compartilhado (Redis) se virar problema real.
 const JANELA_MS = 5 * 60_000
 const MAX_POR_JANELA = 30
 const hits = new Map<string, number[]>()
 function estouraLimite(req: Request): boolean {
-  const host = publicPageForRequest(req)
-  if (!host || PAGINAS_POR_CIDADE.includes(host)) return false
   const ip = (req.headers.get('x-forwarded-for')?.split(',')[0] ?? req.headers.get('x-real-ip') ?? '').trim()
   if (!ip) return false
   const agora = Date.now()
@@ -98,19 +89,9 @@ function estouraLimite(req: Request): boolean {
 }
 
 export async function POST(req: Request) {
-  const guard = await requirePageAccess(req, ALL_PAGE_IDS)
-  if (guard instanceof NextResponse) return guard
   if (estouraLimite(req)) {
     return NextResponse.json({ error: 'Muitas exportações em pouco tempo — tente de novo em alguns minutos.' }, { status: 429 })
   }
-  // Hosts com login por cidade (ppi-educacao, ppi-cidades): sem o cookie assinado não renderiza PDF.
-  // ppaic-dados continua aberto (painel sem login que usa esta rota).
-  const hostPublico = publicPageForRequest(req)
-  if (hostPublico && PAGINAS_POR_CIDADE.includes(hostPublico) && cidadeFromCookie(req) === null) {
-    return NextResponse.json({ error: 'Faça login com a senha da sua cidade' }, { status: 401 })
-  }
-  logAccess(req, 'exportacao:export-pdf')
-
   try {
     const { html, filename } = (await req.json()) as { html?: string; filename?: string }
     if (!html) return NextResponse.json({ error: 'HTML ausente' }, { status: 400 })

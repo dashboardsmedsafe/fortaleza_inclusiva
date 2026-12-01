@@ -1,10 +1,8 @@
 'use client'
 
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { MonitorPlay, Presentation, FileText, BookOpen, ChevronDown, Archive, Pencil, X, UsersRound } from 'lucide-react'
+import { MonitorPlay, Presentation, FileText, BookOpen, ChevronDown, Archive, Pencil, X } from 'lucide-react'
 import { CAPA_PACTOS_BTN, CAPA_PI_BTN } from '@/lib/capaButtonStyle'
-import { useCardActionsOpcional } from '@/lib/cardActionsContext'
-import AcessoRelatorioModal from './AcessoRelatorioModal'
 
 /**
  * Menu único "Relatórios" (Ideia A de Admin › Testes UI): documentos em linhas, agrupados por
@@ -67,8 +65,6 @@ const liberada = (a: RelAcao, m: ModeloRel, tools: string[]) =>
 export default function RelatoriosMenu({ docs, tools, atual, ocupado = false }: { docs: RelDoc[]; tools: string[]; /** documento(s) da página aberta; vários quando o geral também vale (ex.: aba de mortalidade materna → 'materna' e 'geral') */ atual?: string | string[]; ocupado?: boolean }) {
   const ehAtual = (id: string) => (Array.isArray(atual) ? atual.includes(id) : atual === id)
   const [aberto, setAberto] = useState(false)
-  const isAdmin = useCardActionsOpcional()?.isAdmin ?? false // seletor Pacto | Primeira Infância e "quem pode ver" de cada relatório: só o admin vê
-  const [acessoDoc, setAcessoDoc] = useState<RelDoc | null>(null)
   const [modelo, setModelo] = useState<ModeloRel>('pactos')
   const ref = useRef<HTMLDivElement>(null)
 
@@ -106,23 +102,13 @@ export default function RelatoriosMenu({ docs, tools, atual, ocupado = false }: 
       )}
       {aberto && (
         <div className="absolute right-0 top-full mt-2 z-50 rounded-xl border border-border bg-white shadow-elev-3 p-3 w-max min-w-[640px] max-w-[94vw] overflow-x-auto">
-          {isAdmin && modelosOk.length > 1 && (
-            <div className="flex gap-1.5 mb-3">
-              {modelosOk.map(x => (
-                <button key={x.id} onClick={() => setModelo(x.id)} className="rounded-lg border px-3 py-1.5 text-xs font-bold"
-                  style={m === x.id ? { ...x.btn } : { borderColor: 'rgba(27,58,107,.1)', color: '#64748b' }}>
-                  {x.label}
-                </button>
-              ))}
-            </div>
-          )}
           {/* UMA grade para o menu inteiro: as áreas (Saúde, Educação…) compartilham as colunas, então o PDF/Interativo/etc. alinha entre áreas */}
           {(() => {
             // .zip (por território / cidade / todas) entram na coluna do PDF, como segmentos do mesmo grupo (PDF | Por território | Por cidade)
             const slot = (f: FmtRel): FmtRel => (f.startsWith('zip') ? 'pdf' : f)
             const colunas = (Object.keys(FMT) as FmtRel[]).filter(f => slot(f) === f && visiveis.some(d => d.acoes.some(x => slot(x.fmt) === f)))
             return (
-              <div className="grid" style={{ gridTemplateColumns: `minmax(260px, 1fr) repeat(${colunas.length}, max-content)${isAdmin ? ' max-content' : ''}` }}>
+              <div className="grid" style={{ gridTemplateColumns: `minmax(260px, 1fr) repeat(${colunas.length}, max-content)` }}>
                 {areas.map((area, ai) => (
                   <Fragment key={area}>
                     <div className={`flex items-center gap-2 uppercase font-extrabold mb-1 pl-2 pb-1.5 ${ai === 0 ? 'pr-0' : 'pr-2'}`} style={{ gridColumn: '1 / -1', marginTop: ai > 0 ? 12 : 0, fontSize: 12, letterSpacing: '0.08em', color: '#1B3A6B', borderBottom: '1px solid #CBD5E1' }}>
@@ -180,14 +166,6 @@ export default function RelatoriosMenu({ docs, tools, atual, ocupado = false }: 
                               </div>
                             )
                           })}
-                          {isAdmin && (
-                            <div className="flex items-center pl-2">
-                              <button type="button" onClick={() => setAcessoDoc(d)} aria-label={`Quem pode ver: ${d.nome}`} title="Quem pode ver este relatório (só admin)"
-                                className="flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" style={{ width: 28, height: 28 }}>
-                                <UsersRound className="w-4 h-4" />
-                              </button>
-                            </div>
-                          )}
                         </div>
                       )
                     })}
@@ -198,7 +176,6 @@ export default function RelatoriosMenu({ docs, tools, atual, ocupado = false }: 
           })()}
         </div>
       )}
-      {acessoDoc && <AcessoRelatorioModal doc={acessoDoc} onClose={() => setAcessoDoc(null)} />}
     </div>
   )
 }
